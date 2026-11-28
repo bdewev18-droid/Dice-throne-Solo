@@ -1677,41 +1677,16 @@ class _HistoryPageState extends State<HistoryPage> {
               },
             ),
           ],
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Individual Runs',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white70,
-                ),
+          const Divider(height: 12),
+          ...runs.map(
+            (r) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: _RunDetailRow(
+                record: r,
+                deleteMode: false,
+                selected: false,
+                onSelected: (_) {},
               ),
-              Text(
-                '${runs.length} total',
-                style: const TextStyle(fontSize: 11, color: Colors.white38),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 128,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: runs.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final r = runs[index];
-                return _HeroUnitRunCard(
-                  record: r,
-                  index: runs.length - index,
-                  deleteMode: _deleteMode,
-                  selected: _selectedForDelete.contains(r),
-                  onToggleSelect: (val) => _toggleRecord(r, val),
-                );
-              },
             ),
           ),
         ],
