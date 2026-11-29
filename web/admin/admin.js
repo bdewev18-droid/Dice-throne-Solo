@@ -375,6 +375,7 @@ async function loadDefault() {
       if (response.ok) {
         sourceData = await response.json();
         sanitizeLoadedProfiles();
+        syncPackSettingsUI();
         setDirty('enemy', false);
         syncJsonVersionUI();
         if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
@@ -409,6 +410,7 @@ async function openLocalJson() {
   const file = await handle.getFile();
   sourceData = JSON.parse(await file.text());
   sanitizeLoadedProfiles();
+  syncPackSettingsUI();
   setDirty('enemy', false);
   syncJsonVersionUI();
   $('saveFileBtn').disabled = false;
@@ -3199,4 +3201,23 @@ function setupUIEnhancements() {
       }
     });
   };
+
+  $('packSantaToggle')?.addEventListener('change', updatePackSettingsFromUI);
+  $('packCommunityToggle')?.addEventListener('change', updatePackSettingsFromUI);
+}
+
+function syncPackSettingsUI() {
+  if (!sourceData) return;
+  const ps = sourceData.packSettings || { santa: false, community: false };
+  if ($('packSantaToggle')) $('packSantaToggle').checked = Boolean(ps.santa);
+  if ($('packCommunityToggle')) $('packCommunityToggle').checked = Boolean(ps.community);
+}
+
+function updatePackSettingsFromUI() {
+  if (!sourceData) return;
+  sourceData.packSettings = {
+    santa: Boolean($('packSantaToggle')?.checked),
+    community: Boolean($('packCommunityToggle')?.checked),
+  };
+  setDirty('enemy', true);
 }

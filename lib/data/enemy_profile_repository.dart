@@ -10,6 +10,16 @@ class EnemyProfileRepository {
 
   static List<EnemyProfile> _profiles = const [];
   static String _jsonVersion = '';
+  static Map<String, bool> _packSettings = const {
+    'santa': false,
+    'community': false,
+  };
+
+  static bool isPackEnabledInApp(String packKey) {
+    if (packKey == 'santa') return _packSettings['santa'] ?? false;
+    if (packKey == 'community') return _packSettings['community'] ?? false;
+    return true;
+  }
 
   static Future<void> load([String? jsonSource]) async {
     try {
@@ -25,6 +35,15 @@ class EnemyProfileRepository {
     try {
       final json = jsonDecode(source) as Map<String, dynamic>;
       _jsonVersion = json['version']?.toString() ?? '';
+      final rawPackSettings = json['packSettings'];
+      if (rawPackSettings is Map) {
+        _packSettings = {
+          'santa': rawPackSettings['santa'] == true,
+          'community': rawPackSettings['community'] == true,
+        };
+      } else {
+        _packSettings = const {'santa': false, 'community': false};
+      }
       final rawProfiles = (json['profiles'] as List<dynamic>? ?? const []);
       _profiles = rawProfiles
           .whereType<Map<String, dynamic>>()

@@ -256,6 +256,9 @@ class _BestiaryPageState extends State<BestiaryPage> {
       if (!profile.isFullyValidated) {
         continue;
       }
+      if (!EnemyProfileRepository.isPackEnabledInApp(profile.sourcePack)) {
+        continue;
+      }
       byKey[profile.key] = profile;
     }
     final viseer = EnemyProfileRepository.byKey('viseer');
@@ -681,7 +684,13 @@ class _BestiaryPageState extends State<BestiaryPage> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            for (final pFilter in _BestiaryPackFilter.values)
+                            for (final pFilter in _BestiaryPackFilter.values.where(
+                              (f) =>
+                                  f.packKey == null ||
+                                  EnemyProfileRepository.isPackEnabledInApp(
+                                    f.packKey!,
+                                  ),
+                            ))
                               _buildHubOptionChip(
                                 isSelected: pFilter == _BestiaryPackFilter.all
                                     ? tempPacks.isEmpty

@@ -261,6 +261,11 @@ class FakeSupabaseService implements SupabaseService {
   List<Map<String, dynamic>> simulatedDb = [];
 
   @override
+  Future<void> syncOnboardingFlag({
+    required bool hidePhysicalRequirements,
+  }) async {}
+
+  @override
   Future<List<Map<String, dynamic>>> fetchHistory() async => simulatedDb;
 
   @override

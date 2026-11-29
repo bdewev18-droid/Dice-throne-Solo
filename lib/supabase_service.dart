@@ -532,6 +532,29 @@ class SupabaseService {
     });
   }
 
+  Future<void> syncOnboardingFlag({required bool hidePhysicalRequirements}) async {
+    if (!_initialized || _client.auth.currentUser == null) {
+      return;
+    }
+    try {
+      final existing = Map<String, dynamic>.from(
+        _client.auth.currentUser?.userMetadata ?? const {},
+      );
+      existing['hide_physical_requirements_on_startup'] =
+          hidePhysicalRequirements;
+      final existingProfile = existing['player_profile'];
+      if (existingProfile is Map) {
+        final updatedProfile = Map<String, dynamic>.from(existingProfile);
+        updatedProfile['hide_physical_requirements_on_startup'] =
+            hidePhysicalRequirements;
+        existing['player_profile'] = updatedProfile;
+      }
+      await _client.auth.updateUser(UserAttributes(data: existing));
+    } catch (_) {
+      // Ignore metadata update errors offline
+    }
+  }
+
   /// Synchronise le profil joueur dans `user_metadata` ET dans la table `player_profiles`.
   Future<void> syncPlayerProfile({
     required String pseudo,

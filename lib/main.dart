@@ -61,8 +61,8 @@ part 'parts/fight_logic/ourokhor_logic.dart';
 part 'parts/rewards_details.dart';
 part 'parts/run_generation.dart';
 
-const String appVersionLabel = 'Version 1.5.63';
-const int appBuildNumber = 528;
+const String appVersionLabel = 'Version 1.5.64';
+const int appBuildNumber = 529;
 const String _activeAdventureKey = 'active_adventure_v1';
 const Color heroAccent = Color(0xffffe22d);
 const Color panelBorderGrey = Color(0xff3d4a3e);
@@ -1260,6 +1260,11 @@ class AppSettings extends ChangeNotifier {
     _hidePhysicalRequirementsOnStartup = value;
     notifyListeners();
     await _save();
+    unawaited(
+      SupabaseService.instance.syncOnboardingFlag(
+        hidePhysicalRequirements: value,
+      ),
+    );
   }
 
   bool get showGameRules => _showGameRules;
@@ -1295,7 +1300,9 @@ class AppSettings extends ChangeNotifier {
 
   bool get developerMode => _developerMode;
 
-  Set<String> get activeMinionPacks => Set.unmodifiable(_activeMinionPacks);
+  Set<String> get activeMinionPacks => Set.unmodifiable(
+    _activeMinionPacks.where(EnemyProfileRepository.isPackEnabledInApp),
+  );
 
   Set<String> get disabledCommunityEnemyKeys =>
       Set.unmodifiable(_disabledCommunityEnemyKeys);
@@ -1314,6 +1321,7 @@ class AppSettings extends ChangeNotifier {
   }
 
   bool isMinionPackActive(String pack) {
+    if (!EnemyProfileRepository.isPackEnabledInApp(pack)) return false;
     if (pack == 'dta') return true;
     return _activeMinionPacks.contains(pack);
   }
@@ -1495,10 +1503,17 @@ class AppSettings extends ChangeNotifier {
   }
 
   bool _mergeRemoteProfileFromMetadata() {
-    final meta =
-        SupabaseService.instance.currentUserMetadata?['player_profile'];
-    if (meta is! Map) return false;
+    final userMeta = SupabaseService.instance.currentUserMetadata;
+    final meta = userMeta?['player_profile'];
     var changed = false;
+    final remoteHideTutorial =
+        (userMeta?['hide_physical_requirements_on_startup'] == true) ||
+        (meta is Map && meta['hide_physical_requirements_on_startup'] == true);
+    if (remoteHideTutorial && !_hidePhysicalRequirementsOnStartup) {
+      _hidePhysicalRequirementsOnStartup = true;
+      changed = true;
+    }
+    if (meta is! Map) return changed;
     final rPseudo = meta['pseudo']?.toString().trim() ?? '';
     final rGeneric = meta['generic_id']?.toString().trim() ?? '';
     final rCountry = meta['country_code']?.toString().trim().toUpperCase() ?? '';

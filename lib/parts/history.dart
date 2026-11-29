@@ -1509,25 +1509,13 @@ class _HistoryPageState extends State<HistoryPage> {
               HeroAvatar(hero: hero, size: 38),
               const SizedBox(width: 10),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      hero.label,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: hero.color,
-                      ),
-                    ),
-                    Text(
-                      '${runs.length} played run(s)',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  hero.label,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: hero.color,
+                  ),
                 ),
               ),
               IconButton(
@@ -1666,17 +1654,6 @@ class _HistoryPageState extends State<HistoryPage> {
               );
             },
           ),
-          if (_selectedMode != CommunityLeaderboardMode.free) ...[
-            const SizedBox(height: 10),
-            _HoldToResetButton(
-              enabled: true,
-              label: 'Hold 3s to reset ${hero.label} (${runs.length} runs)',
-              onCompleted: () {
-                _resetHeroRuns(hero, runs);
-                onClose?.call();
-              },
-            ),
-          ],
           const Divider(height: 12),
           ...runs.map(
             (r) => Padding(
@@ -1689,6 +1666,17 @@ class _HistoryPageState extends State<HistoryPage> {
               ),
             ),
           ),
+          if (_selectedMode != CommunityLeaderboardMode.free) ...[
+            const SizedBox(height: 14),
+            _HoldToResetButton(
+              enabled: true,
+              label: 'Hold 3s to reset ${hero.label} (${runs.length} runs)',
+              onCompleted: () {
+                _resetHeroRuns(hero, runs);
+                onClose?.call();
+              },
+            ),
+          ],
         ],
       ),
     );

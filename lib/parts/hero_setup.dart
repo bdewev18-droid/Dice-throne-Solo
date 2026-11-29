@@ -1266,18 +1266,20 @@ class _SurvivalSetupPageState extends State<SurvivalSetupPage> {
                     subtitle: 'Loot Goblin & promo minions',
                     imageAsset: 'assets/packs/pack_promo.webp',
                   ),
-                  _buildPackTile(
-                    packKey: 'santa',
-                    title: "Santa's workshop Promo pack DTA",
-                    subtitle: 'Winter Soldiers & holiday minions',
-                    imageAsset: 'assets/packs/pack_santa.webp',
-                  ),
-                  _buildPackTile(
-                    packKey: 'community',
-                    title: 'Community minions',
-                    subtitle: 'Custom community created minions',
-                    imageAsset: 'assets/packs/pack_community.webp',
-                  ),
+                  if (EnemyProfileRepository.isPackEnabledInApp('santa'))
+                    _buildPackTile(
+                      packKey: 'santa',
+                      title: "Santa's workshop Promo pack DTA",
+                      subtitle: 'Winter Soldiers & holiday minions',
+                      imageAsset: 'assets/packs/pack_santa.webp',
+                    ),
+                  if (EnemyProfileRepository.isPackEnabledInApp('community'))
+                    _buildPackTile(
+                      packKey: 'community',
+                      title: 'Community minions',
+                      subtitle: 'Custom community created minions',
+                      imageAsset: 'assets/packs/pack_community.webp',
+                    ),
                 ],
               ),
             ),
