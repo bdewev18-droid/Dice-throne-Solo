@@ -100,7 +100,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload AAB to Google Play
-        if: ${{ inputs.play_track != 'none' && secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON != '' }}
+        if: ${{ inputs.play_track != 'none' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
