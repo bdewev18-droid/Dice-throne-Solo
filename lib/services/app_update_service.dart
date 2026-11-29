@@ -40,9 +40,13 @@ class AppUpdateService {
 
   static bool _dialogShownThisSession = false;
 
-  /// Vérifie si une mise à jour est disponible sur GitHub Pages.
-  /// Ne s'exécute que sur mobile (Android) et jamais sur le Web.
+  /// Updates are now distributed exclusively via Google Play Store.
   static Future<RemoteAppVersion?> checkUpdate() async {
+    return null;
+  }
+
+  /// Legacy GitHub Releases check (kept unused for reference).
+  static Future<RemoteAppVersion?> checkLegacyGitHubUpdate() async {
     if (kIsWeb) return null;
     if (defaultTargetPlatform != TargetPlatform.android) return null;
 
