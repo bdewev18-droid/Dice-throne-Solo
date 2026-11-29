@@ -54,7 +54,7 @@ class _StartupOnboardingFlowState extends State<StartupOnboardingFlow> {
       _checkingVersion = false;
       _availableUpdate = remote;
       _versionStatus = remote != null
-          ? 'New version available: v${remote.version} (Tap to update)'
+          ? 'Play Store update available (Tap to update)'
           : 'Up to date ($appVersionLabel)';
     });
   }

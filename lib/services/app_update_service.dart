@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:in_app_update/in_app_update.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../main.dart';
-import 'app_update_page.dart';
 
 class RemoteAppVersion {
   const RemoteAppVersion({
@@ -38,10 +38,31 @@ class AppUpdateService {
   static const String versionCheckUrl =
       'https://bdewev18-droid.github.io/Dice-throne-Solo/version.json';
 
-  static bool _dialogShownThisSession = false;
+  static const String playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.bdewev18.dicethronesolo';
 
-  /// Updates are now distributed exclusively via Google Play Store.
+  static bool _dialogShownThisSession = false;
+  static AppUpdateInfo? _cachedPlayUpdateInfo;
+
+  /// Checks Google Play Store for an available update on Android.
   static Future<RemoteAppVersion?> checkUpdate() async {
+    if (kIsWeb) return null;
+    if (defaultTargetPlatform != TargetPlatform.android) return null;
+    try {
+      final info = await InAppUpdate.checkForUpdate().timeout(
+        const Duration(seconds: 5),
+      );
+      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
+        _cachedPlayUpdateInfo = info;
+        return RemoteAppVersion(
+          version: 'Play Store',
+          buildNumber: info.availableVersionCode ?? (appBuildNumber + 1),
+          apkUrl: playStoreUrl,
+        );
+      }
+    } catch (_) {
+      // Ignore if Play Store API is unavailable (e.g., local sideload / offline)
+    }
     return null;
   }
 
@@ -76,94 +97,33 @@ class AppUpdateService {
     await promptUpdate(context, update);
   }
 
-  /// Affiche la popin de mise à jour (non bloquante) à la demande de l'utilisateur.
+  /// Triggers the official Google Play In-App Update dialog (with Play Store fallback).
   static Future<void> promptUpdate(
     BuildContext context,
     RemoteAppVersion update,
   ) async {
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      builder: (dialogCtx) => AlertDialog(
-        backgroundColor: const Color(0xff131620),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xffe2e8f0), width: 1.5),
-        ),
-        title: Row(
-          children: [
-            const Icon(Icons.system_update, color: Color(0xffe2e8f0), size: 28),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: Text(
-                'Update Available',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'A new version is available: v${update.version} (Build ${update.buildNumber}).',
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Current version: v${appVersionLabel.replaceAll('Version ', '')} (Build $appBuildNumber).',
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
-            ),
-            if (update.releaseNotes != null && update.releaseNotes!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.black38,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.white12),
-                ),
-                child: Text(
-                  update.releaseNotes!,
-                  style: const TextStyle(color: Color(0xffcbd8cc), fontSize: 12),
-                ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            const Text(
-              'Do you want to download and install this update now?',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: const Text('Later', style: TextStyle(color: Colors.white60)),
-          ),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xffe2e8f0),
-              foregroundColor: const Color(0xff121212),
-            ),
-            onPressed: () {
-              Navigator.of(dialogCtx).pop();
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => AppUpdatePage(update: update),
-                ),
-              );
-            },
-            icon: const Icon(Icons.download, size: 18),
-            label: const Text('Update Now'),
-          ),
-        ],
-      ),
-    );
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      final info = _cachedPlayUpdateInfo ?? await InAppUpdate.checkForUpdate();
+      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
+        if (info.immediateUpdateAllowed) {
+          await InAppUpdate.performImmediateUpdate();
+          return;
+        }
+        if (info.flexibleUpdateAllowed) {
+          final result = await InAppUpdate.startFlexibleUpdate();
+          if (result == AppUpdateResult.success) {
+            await InAppUpdate.completeFlexibleUpdate();
+          }
+          return;
+        }
+      }
+    } catch (_) {
+      // Fallback to Play Store listing if In-App Update fails
+    }
+    final uri = Uri.parse(playStoreUrl);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 }

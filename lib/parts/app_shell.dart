@@ -793,7 +793,7 @@ class _HomePageState extends State<HomePage> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                'New version available (v${widget.availableUpdate!.version})',
+                                'Play Store update available (Build ${widget.availableUpdate!.buildNumber})',
                                 style: const TextStyle(
                                   color: Color(0xffffe22d),
                                   fontSize: 11.5,
