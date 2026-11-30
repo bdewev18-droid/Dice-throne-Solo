@@ -346,7 +346,7 @@ class _FightPageState extends State<FightPage> {
       widget.adventure.alterations.any(
         (t) => _normalizeTokenKey(t) == 'silence',
       );
-  late int _activeEnemyId;
+  late int _activeEnemyId = widget.enemyId;
   _FightStepSnapshot? _stepUndo;
 
   EnemyNode get _primaryEnemy => widget.adventure.enemyById(widget.enemyId);

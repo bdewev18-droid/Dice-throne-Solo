@@ -3551,6 +3551,45 @@ void main() {
         equals(0),
       );
     });
+
+    testWidgets(
+      'Difficult mode FightPage renders Orange Boss + Viseer without error',
+      (tester) async {
+        final adventure = AdventureState(
+          hero: HeroType.barbare,
+          config: const SurvivalConfig(
+            mode: SurvivalMode.hardFixed,
+            targetScore: 100,
+          ),
+        );
+        final branchEnemies = adventure.enemies
+            .where((e) => e.branch == BranchSide.left)
+            .toList()
+          ..sort((a, b) => a.step.compareTo(b.step));
+        final orange = branchEnemies.firstWhere((e) => e.rank == EnemyRank.orange);
+        final viseer = branchEnemies.firstWhere((e) => e.rank == EnemyRank.viseer);
+        final viseerProfile = EnemyProfileRepository.byKey('viseer')!;
+        viseer.applyProfile(viseerProfile);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FightPage(
+              adventure: adventure,
+              historyRecords: const [],
+              enemyId: orange.id,
+              secondaryEnemyId: viseer.id,
+              onChanged: () {},
+              onPauseExit: () {},
+              onAbandon: () {},
+              onGameOverHome: () {},
+              onGameOverHistory: () {},
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
 

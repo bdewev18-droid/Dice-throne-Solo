@@ -1183,6 +1183,9 @@ class _SurvivalSetupPageState extends State<SurvivalSetupPage> {
 
   Widget _buildMinionPacksCard() {
     final activePacks = AppSettings.instance.activeMinionPacks;
+    final totalPacks = 3 +
+        (EnemyProfileRepository.isPackEnabledInApp('santa') ? 1 : 0) +
+        (EnemyProfileRepository.isPackEnabledInApp('community') ? 1 : 0);
     return InfoCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1218,7 +1221,7 @@ class _SurvivalSetupPageState extends State<SurvivalSetupPage> {
                       ),
                     ),
                     child: Text(
-                      '${activePacks.length} / 5 active',
+                      '${activePacks.length} / $totalPacks active',
                       style: const TextStyle(
                         color: Color(0xffffe22d),
                         fontSize: 11,
