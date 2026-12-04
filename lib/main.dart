@@ -21,6 +21,7 @@ import 'supabase_service.dart';
 
 part 'parts/app_shell.dart';
 part 'parts/startup_flow.dart';
+part 'parts/christmas_ambience.dart';
 part 'parts/bestiary.dart';
 part 'parts/history.dart';
 part 'parts/community_clans.dart';
@@ -61,8 +62,8 @@ part 'parts/fight_logic/ourokhor_logic.dart';
 part 'parts/rewards_details.dart';
 part 'parts/run_generation.dart';
 
-const String appVersionLabel = 'Version 1.5.67';
-const int appBuildNumber = 532;
+const String appVersionLabel = 'Version 1.5.70';
+const int appBuildNumber = 535;
 const String _activeAdventureKey = 'active_adventure_v1';
 const Color heroAccent = Color(0xffffe22d);
 const Color panelBorderGrey = Color(0xff3d4a3e);

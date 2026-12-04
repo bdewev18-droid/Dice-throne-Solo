@@ -117,6 +117,7 @@ class _StartupOnboardingFlowState extends State<StartupOnboardingFlow> {
               ),
             ),
           ),
+          const ChristmasAmbienceOverlay(),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
@@ -142,35 +143,44 @@ class _StartupOnboardingFlowState extends State<StartupOnboardingFlow> {
                         ),
                       )
                     else if (isGoogleSignedIn)
-                      GameActionButton(
-                        label: 'CONTINUE',
-                        icon: Icons.arrow_forward_rounded,
-                        primary: true,
-                        onPressed: _proceedAfterSplash,
+                      HolidayButtonFrame(
+                        isPrimary: true,
+                        child: GameActionButton(
+                          label: 'CONTINUE',
+                          icon: Icons.arrow_forward_rounded,
+                          primary: true,
+                          onPressed: _proceedAfterSplash,
+                        ),
                       )
                     else ...[
-                      GameActionButton(
-                        label: 'SIGN IN WITH GOOGLE',
-                        subtitle: 'Sync your runs, bestiary & rankings',
-                        icon: Icons.login_rounded,
-                        primary: true,
-                        height: 56,
-                        onPressed: () async {
-                          await widget.onSignInGoogle();
-                          if (mounted &&
-                              SupabaseService.instance
-                                  .currentSession()
-                                  .isSignedIn) {
-                            _proceedAfterSplash();
-                          }
-                        },
+                      HolidayButtonFrame(
+                        isPrimary: true,
+                        child: GameActionButton(
+                          label: 'SIGN IN WITH GOOGLE',
+                          subtitle: 'Sync your runs, bestiary & rankings',
+                          icon: Icons.login_rounded,
+                          primary: true,
+                          height: 56,
+                          onPressed: () async {
+                            await widget.onSignInGoogle();
+                            if (mounted &&
+                                SupabaseService.instance
+                                    .currentSession()
+                                    .isSignedIn) {
+                              _proceedAfterSplash();
+                            }
+                          },
+                        ),
                       ),
                       const SizedBox(height: 10),
-                      GameActionButton(
-                        label: 'CONTINUE AS GUEST',
-                        icon: Icons.person_outline_rounded,
-                        primary: false,
-                        onPressed: _proceedAfterSplash,
+                      HolidayButtonFrame(
+                        isPrimary: false,
+                        child: GameActionButton(
+                          label: 'CONTINUE AS GUEST',
+                          icon: Icons.person_outline_rounded,
+                          primary: false,
+                          onPressed: _proceedAfterSplash,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 12),
